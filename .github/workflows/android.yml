@@ -1,0 +1,33 @@
+name: Build Android
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak proyek
+        run: |
+          unzip -o bagian1.zip
+          unzip -o bagian2.zip
+          rm bagian1.zip bagian2.zip
+          cd Assets/MasjidMap/Models
+          unzip -o Masjid.obj.zip
+          rm Masjid.obj.zip
+      - name: Kosongkan ruang disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildMethod: AndroidBuild.Build
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KehidupanMasjid-APK
+          path: build/Android/*.apk
+          if-no-files-found: error
